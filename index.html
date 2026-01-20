@@ -1,0 +1,1356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SMS Spam Detector Pro</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #667eea;
+            --primary-dark: #764ba2;
+            --success: #4caf50;
+            --danger: #f44336;
+            --warning: #ff9800;
+            --bg-light: #f5f7fa;
+            --bg-dark: #1a1a2e;
+            --text-light: #333;
+            --text-dark: #f1f1f1;
+            --card-light: #ffffff;
+            --card-dark: #16213e;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            transition: background 0.3s ease;
+        }
+
+        body.dark-mode {
+            background: linear-gradient(135deg, #0f0f1e 0%, #16213e 100%);
+        }
+
+        .container {
+            background: var(--card-light);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 900px;
+            width: 100%;
+            padding: 50px 40px;
+            transition: all 0.3s ease;
+        }
+
+        body.dark-mode .container {
+            background: var(--card-dark);
+            color: var(--text-dark);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+        }
+
+        .header-content h1 {
+            font-size: 2.5em;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        body.dark-mode .header-content h1 {
+            -webkit-text-fill-color: #667eea;
+        }
+
+        .header-content p {
+            color: #666;
+            font-size: 1em;
+            font-weight: 300;
+        }
+
+        body.dark-mode .header-content p {
+            color: #aaa;
+        }
+
+        .header-controls {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .theme-toggle {
+            background: none;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2em;
+            transition: all 0.3s ease;
+        }
+
+        .theme-toggle:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        body.dark-mode .theme-toggle {
+            border-color: #667eea;
+            color: #667eea;
+        }
+
+        .tab-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        body.dark-mode .tab-buttons {
+            border-bottom-color: #333;
+        }
+
+        .tab-btn {
+            padding: 12px 24px;
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            color: #999;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        body.dark-mode .tab-btn {
+            color: #666;
+        }
+
+        body.dark-mode .tab-btn.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .input-section {
+            margin-bottom: 30px;
+        }
+
+        .input-label {
+            display: block;
+            font-size: 1em;
+            color: var(--text-light);
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        body.dark-mode .input-label {
+            color: var(--text-dark);
+        }
+
+        textarea {
+            width: 100%;
+            padding: 18px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 1em;
+            font-family: inherit;
+            resize: vertical;
+            min-height: 120px;
+            transition: all 0.3s ease;
+            background: #f9f9f9;
+            color: var(--text-light);
+        }
+
+        body.dark-mode textarea {
+            background: #0f0f1e;
+            border-color: #333;
+            color: var(--text-dark);
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: white;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        }
+
+        body.dark-mode textarea:focus {
+            background: #1a1a2e;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.2);
+        }
+
+        textarea::placeholder {
+            color: #999;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+
+        button {
+            flex: 1;
+            padding: 16px 24px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-check {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-check:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 28px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-check:active {
+            transform: translateY(-1px);
+        }
+
+        .btn-check:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-clear {
+            background: #f0f0f0;
+            color: #333;
+            border: 2px solid #e0e0e0;
+        }
+
+        body.dark-mode .btn-clear {
+            background: #333;
+            color: #f1f1f1;
+            border-color: #555;
+        }
+
+        .btn-clear:hover {
+            background: #e8e8e8;
+            border-color: #d0d0d0;
+        }
+
+        body.dark-mode .btn-clear:hover {
+            background: #444;
+            border-color: #666;
+        }
+
+        /* File Upload Styles */
+        .file-upload-area {
+            border: 3px dashed var(--primary);
+            border-radius: 12px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #f9f9f9;
+            margin-bottom: 20px;
+        }
+
+        body.dark-mode .file-upload-area {
+            background: #0f0f1e;
+            border-color: #667eea;
+        }
+
+        .file-upload-area:hover {
+            background: #f0f0f0;
+            border-color: var(--primary-dark);
+            transform: scale(1.02);
+        }
+
+        body.dark-mode .file-upload-area:hover {
+            background: #1a1a2e;
+        }
+
+        .file-upload-area.dragover {
+            background: rgba(102, 126, 234, 0.1);
+            border-color: var(--primary-dark);
+        }
+
+        .file-upload-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+        }
+
+        .file-upload-text {
+            font-size: 1.1em;
+            color: var(--text-light);
+            margin-bottom: 5px;
+        }
+
+        body.dark-mode .file-upload-text {
+            color: var(--text-dark);
+        }
+
+        .file-upload-hint {
+            font-size: 0.9em;
+            color: #999;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        .result-section {
+            display: none;
+            animation: slideUp 0.5s ease forwards;
+        }
+
+        .result-section.show {
+            display: block;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-card {
+            padding: 24px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            border-left: 5px solid;
+        }
+
+        .result-card.spam {
+            background: #ffebee;
+            border-left-color: var(--danger);
+        }
+
+        body.dark-mode .result-card.spam {
+            background: rgba(244, 67, 54, 0.1);
+        }
+
+        .result-card.ham {
+            background: #e8f5e9;
+            border-left-color: var(--success);
+        }
+
+        body.dark-mode .result-card.ham {
+            background: rgba(76, 175, 80, 0.1);
+        }
+
+        .result-icon {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            animation: bounce 0.6s ease;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+        .result-label {
+            font-size: 1.5em;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .result-card.spam .result-label {
+            color: var(--danger);
+        }
+
+        .result-card.ham .result-label {
+            color: var(--success);
+        }
+
+        .result-message {
+            font-size: 0.95em;
+            margin-bottom: 12px;
+            line-height: 1.5;
+        }
+
+        .result-card.spam .result-message {
+            color: #c62828;
+        }
+
+        body.dark-mode .result-card.spam .result-message {
+            color: #ff7f7f;
+        }
+
+        .result-card.ham .result-message {
+            color: #2e7d32;
+        }
+
+        body.dark-mode .result-card.ham .result-message {
+            color: #66bb6a;
+        }
+
+        .confidence-bar {
+            background: #ddd;
+            height: 8px;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        .result-card.spam .confidence-fill {
+            background: linear-gradient(90deg, #ff5252, var(--danger));
+        }
+
+        .result-card.ham .confidence-fill {
+            background: linear-gradient(90deg, #66bb6a, var(--success));
+        }
+
+        .confidence-text {
+            font-size: 0.85em;
+            margin-top: 8px;
+            font-weight: 600;
+        }
+
+        .result-card.spam .confidence-text {
+            color: #c62828;
+        }
+
+        body.dark-mode .result-card.spam .confidence-text {
+            color: #ff7f7f;
+        }
+
+        .result-card.ham .confidence-text {
+            color: #2e7d32;
+        }
+
+        body.dark-mode .result-card.ham .confidence-text {
+            color: #66bb6a;
+        }
+
+        .spam-keywords {
+            background: rgba(244, 67, 54, 0.1);
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 12px;
+        }
+
+        .spam-keywords-title {
+            font-weight: 600;
+            color: var(--danger);
+            margin-bottom: 8px;
+            font-size: 0.9em;
+        }
+
+        .keywords-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .keyword-tag {
+            background: var(--danger);
+            color: white;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: 500;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 30px;
+            display: none;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f0f0f0;
+            border-top: 4px solid var(--primary);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            color: #666;
+            font-weight: 500;
+        }
+
+        body.dark-mode .loading-text {
+            color: #aaa;
+        }
+
+        .error {
+            background: #fff3e0;
+            border: 2px solid var(--warning);
+            padding: 16px;
+            border-radius: 12px;
+            color: #e65100;
+            margin-bottom: 20px;
+            display: none;
+            animation: slideDown 0.3s ease forwards;
+        }
+
+        body.dark-mode .error {
+            background: rgba(255, 152, 0, 0.1);
+            border-color: var(--warning);
+            color: #ffb74d;
+        }
+
+        .error.show {
+            display: block;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message-preview {
+            background: #f5f5f5;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 12px;
+            font-size: 0.9em;
+            color: #555;
+            border-left: 3px solid var(--primary);
+            max-height: 60px;
+            overflow-y: auto;
+        }
+
+        body.dark-mode .message-preview {
+            background: #0f0f1e;
+            color: #aaa;
+            border-left-color: #667eea;
+        }
+
+        .history-section {
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 2px solid #f0f0f0;
+        }
+
+        body.dark-mode .history-section {
+            border-top-color: #333;
+        }
+
+        .history-title {
+            font-size: 1.2em;
+            font-weight: 600;
+            color: var(--text-light);
+            margin-bottom: 15px;
+        }
+
+        body.dark-mode .history-title {
+            color: var(--text-dark);
+        }
+
+        .history-list {
+            max-height: 250px;
+            overflow-y: auto;
+        }
+
+        .history-item {
+            background: #f9f9f9;
+            padding: 12px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9em;
+            border-left: 3px solid;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        body.dark-mode .history-item {
+            background: #16213e;
+        }
+
+        .history-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .history-item.spam {
+            border-left-color: var(--danger);
+        }
+
+        .history-item.ham {
+            border-left-color: var(--success);
+        }
+
+        .history-text {
+            flex: 1;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            color: #555;
+            margin-right: 10px;
+        }
+
+        body.dark-mode .history-text {
+            color: #aaa;
+        }
+
+        .history-badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.8em;
+        }
+
+        .history-badge.spam {
+            background: #ffcdd2;
+            color: var(--danger);
+        }
+
+        .history-badge.ham {
+            background: #c8e6c9;
+            color: var(--success);
+        }
+
+        body.dark-mode .history-badge.spam {
+            background: rgba(244, 67, 54, 0.2);
+        }
+
+        body.dark-mode .history-badge.ham {
+            background: rgba(76, 175, 80, 0.2);
+        }
+
+        .empty-history {
+            text-align: center;
+            color: #999;
+            padding: 20px;
+            font-style: italic;
+        }
+
+        .batch-results-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            overflow-x: auto;
+        }
+
+        .batch-results-table thead {
+            background: var(--primary);
+            color: white;
+        }
+
+        body.dark-mode .batch-results-table thead {
+            background: #667eea;
+        }
+
+        .batch-results-table th {
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        .batch-results-table td {
+            padding: 12px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        body.dark-mode .batch-results-table td {
+            border-bottom-color: #333;
+        }
+
+        .batch-results-table tr:hover {
+            background: #f5f5f5;
+        }
+
+        body.dark-mode .batch-results-table tr:hover {
+            background: #1a1a2e;
+        }
+
+        .stats-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        body.dark-mode .stat-card {
+            background: #16213e;
+        }
+
+        .stat-number {
+            font-size: 2em;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        body.dark-mode .stat-label {
+            color: #aaa;
+        }
+
+        .server-status {
+            font-size: 0.85em;
+            color: #666;
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid #f0f0f0;
+            text-align: center;
+        }
+
+        body.dark-mode .server-status {
+            border-top-color: #333;
+            color: #aaa;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 8px;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .status-indicator.online {
+            background: var(--success);
+        }
+
+        .status-indicator.offline {
+            background: var(--warning);
+            animation: none;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 30px 20px;
+            }
+
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .header-content h1 {
+                font-size: 1.8em;
+            }
+
+            button {
+                padding: 14px 20px;
+                font-size: 0.95em;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            .batch-results-table {
+                font-size: 0.9em;
+            }
+
+            .batch-results-table th,
+            .batch-results-table td {
+                padding: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-content">
+                <h1>📱 SMS Spam Detector Pro</h1>
+                <p>Advanced spam detection with batch processing</p>
+            </div>
+            <div class="header-controls">
+                <button class="theme-toggle" id="themeToggle" title="Toggle Dark Mode">🌙</button>
+            </div>
+        </div>
+
+        <div class="error" id="error"></div>
+
+        <div class="tab-buttons">
+            <button class="tab-btn active" data-tab="single">Single Message</button>
+            <button class="tab-btn" data-tab="batch">Batch Upload</button>
+        </div>
+
+        <!-- Single Message Tab -->
+        <div class="tab-content active" id="single">
+            <div class="input-section">
+                <label class="input-label" for="messageInput">Enter SMS Message</label>
+                <textarea id="messageInput" placeholder="Paste your SMS message here..."></textarea>
+            </div>
+
+            <div class="button-group">
+                <button class="btn-check" id="checkBtn">Check Message</button>
+                <button class="btn-clear" id="clearBtn">Clear</button>
+            </div>
+
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <div class="loading-text">Analyzing message...</div>
+            </div>
+
+            <div class="result-section" id="resultSection">
+                <div class="result-card" id="resultCard">
+                    <div class="result-icon" id="resultIcon"></div>
+                    <div class="result-label" id="resultLabel"></div>
+                    <div class="result-message" id="resultMessage"></div>
+                    <div class="message-preview" id="messagePreview"></div>
+                    <div class="confidence-bar">
+                        <div class="confidence-fill" id="confidenceFill"></div>
+                    </div>
+                    <div class="confidence-text" id="confidenceText"></div>
+                    <div class="spam-keywords" id="spamKeywords" style="display: none;">
+                        <div class="spam-keywords-title">🚩 Detected Spam Indicators:</div>
+                        <div class="keywords-list" id="keywordsList"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="history-section">
+                <div class="history-title">📋 Recent Checks</div>
+                <div class="history-list" id="historyList">
+                    <div class="empty-history">No checks yet. Analyze a message to get started!</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Batch Upload Tab -->
+        <div class="tab-content" id="batch">
+            <div class="file-upload-area" id="fileUploadArea">
+                <div class="file-upload-icon">📁</div>
+                <div class="file-upload-text">Drag and drop your file here</div>
+                <div class="file-upload-hint">or click to select (CSV, TXT, JSON)</div>
+            </div>
+            <input type="file" id="fileInput" accept=".csv,.txt,.json">
+
+            <div class="button-group">
+                <button class="btn-check" id="uploadBtn">Upload & Analyze</button>
+            </div>
+
+            <div class="loading" id="batchLoading">
+                <div class="spinner"></div>
+                <div class="loading-text" id="batchLoadingText">Processing messages...</div>
+            </div>
+
+            <div id="batchResultsContainer" style="display: none;">
+                <div class="stats-section" id="statsSection"></div>
+                
+                <div style="overflow-x: auto; margin-top: 20px;">
+                    <table class="batch-results-table" id="batchResultsTable">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Message</th>
+                                <th>Prediction</th>
+                                <th>Confidence</th>
+                            </tr>
+                        </thead>
+                        <tbody id="batchResultsBody"></tbody>
+                    </table>
+                </div>
+
+                <button class="btn-check" id="exportBtn" style="margin-top: 20px; width: 100%;">📥 Export Results as CSV</button>
+            </div>
+        </div>
+
+        <div class="server-status">
+            <span class="status-indicator" id="statusIndicator"></span>
+            <span id="statusText">Checking server connection...</span>
+        </div>
+    </div>
+
+    <script>
+        const API_ENDPOINT = 'http://localhost:5000/predict';
+        const BATCH_API_ENDPOINT = 'http://localhost:5000/predict-batch';
+        const HISTORY_KEY = 'spamHistory';
+        const MAX_HISTORY = 10;
+
+        let history = JSON.parse(localStorage.getItem(HISTORY_KEY)) || [];
+        let serverOnline = false;
+        let currentBatchResults = [];
+
+        // Dark mode toggle
+        const themeToggle = document.getElementById('themeToggle');
+        const isDarkMode = localStorage.getItem('darkMode') === 'true';
+        
+        if (isDarkMode) {
+            document.body.classList.add('dark-mode');
+            themeToggle.textContent = '☀️';
+        }
+
+        themeToggle.addEventListener('click', () => {
+            document.body.classList.toggle('dark-mode');
+            const isDark = document.body.classList.contains('dark-mode');
+            localStorage.setItem('darkMode', isDark);
+            themeToggle.textContent = isDark ? '☀️' : '🌙';
+        });
+
+        // Tab switching
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const tab = e.target.dataset.tab;
+                document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+                document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+                
+                document.getElementById(tab).classList.add('active');
+                e.target.classList.add('active');
+            });
+        });
+
+        // Check server status
+        window.addEventListener('DOMContentLoaded', () => {
+            checkServerStatus();
+            updateHistoryDisplay();
+        });
+
+        function checkServerStatus() {
+            fetch('http://localhost:5000/health')
+                .then(response => response.json())
+                .then(data => {
+                    serverOnline = true;
+                    updateStatusIndicator(true);
+                })
+                .catch(error => {
+                    serverOnline = false;
+                    updateStatusIndicator(false);
+                });
+        }
+
+        function updateStatusIndicator(online) {
+            const indicator = document.getElementById('statusIndicator');
+            const statusText = document.getElementById('statusText');
+            
+            if (online) {
+                indicator.className = 'status-indicator online';
+                statusText.textContent = '🟢 Server Connected';
+            } else {
+                indicator.className = 'status-indicator offline';
+                statusText.textContent = '🟡 Server Offline - Please start Flask backend';
+            }
+        }
+
+        // Spam keywords detector
+        const spamKeywords = {
+            'call': 'call',
+            'free': 'free',
+            'prize': 'prize',
+            'winner': 'winner',
+            'claim': 'claim',
+            'urgent': 'urgent',
+            'limited': 'limited',
+            'now': 'now',
+            'click': 'click',
+            'confirm': 'confirm',
+            'verify': 'verify',
+            'account': 'account',
+            'update': 'update',
+            'congratulations': 'congratulations'
+        };
+
+        function detectSpamKeywords(message) {
+            const detected = [];
+            const lowerMsg = message.toLowerCase();
+            
+            for (const keyword in spamKeywords) {
+                if (lowerMsg.includes(keyword)) {
+                    detected.push(keyword);
+                }
+            }
+            
+            return detected;
+        }
+
+        async function checkMessageWithAPI(message) {
+            try {
+                const response = await fetch(API_ENDPOINT, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: message })
+                });
+
+                if (!response.ok) throw new Error('Server error');
+
+                const data = await response.json();
+                const keywords = detectSpamKeywords(message);
+                
+                return {
+                    isSpam: data.isSpam,
+                    confidence: data.confidence,
+                    keywords: keywords
+                };
+            } catch (error) {
+                throw error;
+            }
+        }
+
+        function displayResult(prediction, message) {
+            const resultCard = document.getElementById('resultCard');
+            const resultIcon = document.getElementById('resultIcon');
+            const resultLabel = document.getElementById('resultLabel');
+            const resultMessage = document.getElementById('resultMessage');
+            const messagePreview = document.getElementById('messagePreview');
+            const confidenceFill = document.getElementById('confidenceFill');
+            const confidenceText = document.getElementById('confidenceText');
+            const resultSection = document.getElementById('resultSection');
+            const spamKeywordsDiv = document.getElementById('spamKeywords');
+
+            resultCard.classList.remove('spam', 'ham');
+
+            if (prediction.isSpam) {
+                resultIcon.textContent = '🚨';
+                resultLabel.textContent = 'SPAM DETECTED';
+                resultMessage.textContent = `This message appears to be spam with ${Math.round(prediction.confidence)}% confidence. Be cautious!`;
+                resultCard.classList.add('spam');
+            } else {
+                resultIcon.textContent = '✅';
+                resultLabel.textContent = 'LEGITIMATE';
+                resultMessage.textContent = `This message appears to be legitimate. Safe to read!`;
+                resultCard.classList.add('ham');
+            }
+
+            messagePreview.textContent = message.substring(0, 100) + (message.length > 100 ? '...' : '');
+            confidenceFill.style.width = prediction.confidence + '%';
+            confidenceText.textContent = `Confidence: ${Math.round(prediction.confidence)}%`;
+
+            // Show spam keywords if any detected
+            if (prediction.keywords.length > 0) {
+                const keywordsList = document.getElementById('keywordsList');
+                keywordsList.innerHTML = prediction.keywords
+                    .map(kw => `<span class="keyword-tag">${kw}</span>`)
+                    .join('');
+                spamKeywordsDiv.style.display = 'block';
+            } else {
+                spamKeywordsDiv.style.display = 'none';
+            }
+
+            resultSection.classList.add('show');
+            addToHistory(message, prediction.isSpam);
+        }
+
+        function addToHistory(message, isSpam) {
+            const entry = {
+                message: message.substring(0, 50),
+                type: isSpam ? 'spam' : 'ham',
+                timestamp: new Date().toLocaleTimeString()
+            };
+
+            history.unshift(entry);
+            if (history.length > MAX_HISTORY) history.pop();
+            localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+            updateHistoryDisplay();
+        }
+
+        function updateHistoryDisplay() {
+            const historyList = document.getElementById('historyList');
+
+            if (history.length === 0) {
+                historyList.innerHTML = '<div class="empty-history">No checks yet. Analyze a message to get started!</div>';
+                return;
+            }
+
+            historyList.innerHTML = history.map((item) => `
+                <div class="history-item ${item.type}">
+                    <div class="history-text">${item.message}</div>
+                    <span class="history-badge ${item.type}">${item.type.toUpperCase()}</span>
+                </div>
+            `).join('');
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('error');
+            errorDiv.textContent = message;
+            errorDiv.classList.add('show');
+            setTimeout(() => errorDiv.classList.remove('show'), 5000);
+        }
+
+        function showLoading(show, tabId = 'loading') {
+            const loading = document.getElementById(tabId);
+            if (show) {
+                loading.classList.add('show');
+            } else {
+                loading.classList.remove('show');
+            }
+        }
+
+        // Single message handlers
+        document.getElementById('checkBtn').addEventListener('click', async () => {
+            const message = document.getElementById('messageInput').value.trim();
+            const checkBtn = document.getElementById('checkBtn');
+
+            if (!message) {
+                showError('Please enter a message to check!');
+                return;
+            }
+
+            if (message.length < 5) {
+                showError('Message is too short. Please enter at least 5 characters.');
+                return;
+            }
+
+            if (!serverOnline) {
+                showError('⚠️ Server is offline. Please start Flask backend.');
+                return;
+            }
+
+            showLoading(true);
+            checkBtn.disabled = true;
+
+            try {
+                const prediction = await checkMessageWithAPI(message);
+                displayResult(prediction, message);
+            } catch (error) {
+                showError('Error analyzing message. Make sure Flask server is running.');
+            } finally {
+                showLoading(false);
+                checkBtn.disabled = false;
+            }
+        });
+
+        document.getElementById('clearBtn').addEventListener('click', () => {
+            document.getElementById('messageInput').value = '';
+            document.getElementById('resultSection').classList.remove('show');
+            document.getElementById('error').classList.remove('show');
+            document.getElementById('messageInput').focus();
+        });
+
+        document.getElementById('messageInput').addEventListener('keydown', (e) => {
+            if (e.ctrlKey && e.key === 'Enter') {
+                document.getElementById('checkBtn').click();
+            }
+        });
+
+        // Batch upload handlers
+        const fileUploadArea = document.getElementById('fileUploadArea');
+        const fileInput = document.getElementById('fileInput');
+
+        fileUploadArea.addEventListener('click', () => fileInput.click());
+
+        fileUploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            fileUploadArea.classList.add('dragover');
+        });
+
+        fileUploadArea.addEventListener('dragleave', () => {
+            fileUploadArea.classList.remove('dragover');
+        });
+
+        fileUploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            fileUploadArea.classList.remove('dragover');
+            fileInput.files = e.dataTransfer.files;
+        });
+
+        document.getElementById('uploadBtn').addEventListener('click', async () => {
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                showError('Please select a file first!');
+                return;
+            }
+
+            if (!serverOnline) {
+                showError('⚠️ Server is offline. Please start Flask backend.');
+                return;
+            }
+
+            showLoading(true, 'batchLoading');
+
+            try {
+                const fileContent = await file.text();
+                let messages = [];
+
+                if (file.name.endsWith('.csv')) {
+                    const lines = fileContent.split('\n').filter(l => l.trim());
+                    messages = lines.slice(1).map(line => {
+                        const parts = line.split(',');
+                        return parts[parts.length - 1].trim();
+                    });
+                } else if (file.name.endsWith('.txt')) {
+                    messages = fileContent.split('\n').filter(l => l.trim());
+                } else if (file.name.endsWith('.json')) {
+                    const data = JSON.parse(fileContent);
+                    messages = Array.isArray(data) ? data : data.messages || [];
+                }
+
+                if (messages.length === 0) {
+                    showError('No messages found in file!');
+                    return;
+                }
+
+                // Process all messages
+                currentBatchResults = [];
+                const totalMessages = messages.length;
+
+                for (let i = 0; i < messages.length; i++) {
+                    document.getElementById('batchLoadingText').textContent = `Processing ${i + 1}/${totalMessages}...`;
+                    
+                    try {
+                        const prediction = await checkMessageWithAPI(messages[i]);
+                        currentBatchResults.push({
+                            message: messages[i],
+                            prediction: prediction.isSpam ? 'SPAM' : 'HAM',
+                            confidence: Math.round(prediction.confidence),
+                            keywords: prediction.keywords
+                        });
+                    } catch (e) {
+                        currentBatchResults.push({
+                            message: messages[i],
+                            prediction: 'ERROR',
+                            confidence: 0,
+                            keywords: []
+                        });
+                    }
+                }
+
+                displayBatchResults();
+            } catch (error) {
+                showError('Error processing file: ' + error.message);
+            } finally {
+                showLoading(false, 'batchLoading');
+            }
+        });
+
+        function displayBatchResults() {
+            const container = document.getElementById('batchResultsContainer');
+            const statsSection = document.getElementById('statsSection');
+            const tbody = document.getElementById('batchResultsBody');
+
+            // Calculate stats
+            const spamCount = currentBatchResults.filter(r => r.prediction === 'SPAM').length;
+            const hamCount = currentBatchResults.filter(r => r.prediction === 'HAM').length;
+            const avgConfidence = Math.round(
+                currentBatchResults.reduce((sum, r) => sum + r.confidence, 0) / currentBatchResults.length
+            );
+
+            // Display stats
+            statsSection.innerHTML = `
+                <div class="stat-card">
+                    <div class="stat-number">${currentBatchResults.length}</div>
+                    <div class="stat-label">Total Analyzed</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" style="color: #f44336;">${spamCount}</div>
+                    <div class="stat-label">Spam Detected</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" style="color: #4caf50;">${hamCount}</div>
+                    <div class="stat-label">Legitimate</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">${Math.round(spamCount / currentBatchResults.length * 100)}%</div>
+                    <div class="stat-label">Spam Rate</div>
+                </div>
+            `;
+
+            // Display results table
+            tbody.innerHTML = currentBatchResults.map((result, index) => `
+                <tr>
+                    <td>${index + 1}</td>
+                    <td>${result.message.substring(0, 50)}${result.message.length > 50 ? '...' : ''}</td>
+                    <td>
+                        <span style="color: ${result.prediction === 'SPAM' ? '#f44336' : '#4caf50'}; font-weight: 600;">
+                            ${result.prediction === 'SPAM' ? '🚨' : '✅'} ${result.prediction}
+                        </span>
+                    </td>
+                    <td>${result.confidence}%</td>
+                </tr>
+            `).join('');
+
+            container.style.display = 'block';
+        }
+
+        document.getElementById('exportBtn').addEventListener('click', () => {
+            let csv = 'Message,Prediction,Confidence\n';
+            csv += currentBatchResults.map(r => 
+                `"${r.message.replace(/"/g, '""')}",${r.prediction},${r.confidence}`
+            ).join('\n');
+
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `spam-detector-results-${new Date().toISOString().slice(0, 10)}.csv`;
+            a.click();
+            window.URL.revokeObjectURL(url);
+        });
+
+        // Check server status every 10 seconds
+        setInterval(checkServerStatus, 10000);
+    </script>
+</body>
+</html>
